@@ -1,7 +1,7 @@
 # nvidia-cloud-lab
 
 - Headless NVIDIA driver and CUDA Toolkit 13.5 for two RTX 5090s on Debian 13.
-- [Bootstrap](https://github.com/labonsky/labonsky-bootstrap) runs [nvidia-cloud-lab-setup.sh](nvidia-cloud-lab-setup.sh) after fan setup and before the kernel upgrade.
+- [bootstrap-cloud-lab](https://github.com/labonsky/bootstrap-cloud-lab) runs [nvidia-cloud-lab-setup.sh](nvidia-cloud-lab-setup.sh) after fan setup and before the kernel upgrade.
 - Enables Debian contrib and verifies the NVIDIA keyring package.
 - APT installs `nvidia-driver-cuda`, `nvidia-kernel-open-dkms` and `cuda-toolkit-13-5`.
 
