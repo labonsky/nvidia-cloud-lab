@@ -1,14 +1,15 @@
 # nvidia-cloud-lab
 
-Headless NVIDIA driver and CUDA Toolkit 13.5 for the two RTX 5090s on the Debian 13 lab host.
+- Headless NVIDIA driver and CUDA Toolkit 13.5 for two RTX 5090s on Debian 13.
+- [Bootstrap](https://github.com/labonsky/labonsky-bootstrap) runs [nvidia-cloud-lab-setup.sh](nvidia-cloud-lab-setup.sh) after fan setup and before the kernel upgrade.
+- Enables Debian contrib and verifies the NVIDIA keyring package.
+- APT installs `nvidia-driver-cuda`, `nvidia-kernel-open-dkms` and `cuda-toolkit-13-5`.
 
-## Install
+## Standalone install
 
-[Bootstrap](https://github.com/labonsky/labonsky-bootstrap) runs [nvidia-cloud-lab-setup.sh](nvidia-cloud-lab-setup.sh) after fan setup installs DKMS and kernel headers, before the Backports kernel upgrade.
-
-The script enables Debian contrib, verifies the NVIDIA keyring package and asks APT for `nvidia-driver-cuda`, `nvidia-kernel-open-dkms` and `cuda-toolkit-13-5`. A rerun can upgrade the driver. Stop GPU work first.
-
-To rerun from this checkout as your regular sudo user, with curl, CA certificates, DKMS, build tools and headers for the running kernel installed, run
+- Requires curl, CA certificates, DKMS, build tools and running kernel headers.
+- Stop GPU work first. A rerun can upgrade the driver.
+- Run from this checkout as your sudo user.
 
 ```fish
 bash nvidia-cloud-lab-setup.sh
@@ -16,17 +17,21 @@ bash nvidia-cloud-lab-setup.sh
 
 ## Verify
 
-Reboot manually after the full install succeeds. Check for both RTX 5090s and CUDA 13.5.
+- Reboot manually after the full install succeeds.
+- Expect two RTX 5090s and CUDA 13.5.
 
 ```fish
 nvidia-smi -L
 /usr/local/cuda-13.5/bin/nvcc --version
 ```
 
-Bootstrap adds `/usr/local/cuda/bin` to Fish in new sessions. If Secure Boot blocks the module, enroll the DKMS key.
+- Bootstrap adds `/usr/local/cuda/bin` to new Fish sessions.
 
 ## Recovery
 
-- Check `/var/log/apt/history.log` for newly installed packages. Preview their removal with `sudo apt-get -s remove` followed by those names. Review the plan before repeating without `-s`.
-- For a driver upgrade, use the previous versions recorded in the APT history to plan a downgrade.
-- Remove `cuda-keyring` and `/etc/apt/sources.list.d/labonsky-contrib.list` only if added by this setup and unused. Run `sudo apt update` after source changes.
+- If Secure Boot blocks the module, enroll the DKMS key.
+- Check `/var/log/apt/history.log` for added packages and previous versions.
+- **New packages** — preview with `sudo apt-get -s remove` followed by their names. Review before dropping `-s`.
+- **Driver upgrade** — plan a downgrade using the recorded versions.
+- Remove `cuda-keyring` and `/etc/apt/sources.list.d/labonsky-contrib.list` only if added here and unused.
+- Run `sudo apt update` after source changes.
