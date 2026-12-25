@@ -17,3 +17,30 @@ sudo dpkg --refuse-downgrade --install "$work/cuda-keyring.deb"
 sudo apt-get -o APT::Update::Error-Mode=any update
 sudo apt-get install -y --no-remove nvidia-driver-cuda nvidia-kernel-open-dkms cuda-toolkit-13-5
 /usr/local/cuda-13.5/bin/nvcc --version
+
+# A fresh driver may need the new kernel. Apply limits at boot, never during setup.
+sudo tee /etc/systemd/system/lab-gpu-limits.service >/dev/null <<'UNIT'
+[Unit]
+Description=Apply 400 W and 180-2400 MHz limits to both RTX 5090s
+After=systemd-modules-load.service nvidia-persistenced.service
+Before=lab-cooling.service coolercontrold.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Keep the limits between jobs on this headless host.
+ExecStart=/usr/bin/nvidia-smi -pm 1
+ExecStart=/usr/bin/nvidia-smi -i 0 -pl 400
+ExecStart=/usr/bin/nvidia-smi -i 1 -pl 400
+ExecStart=/usr/bin/nvidia-smi -i 0 -lgc 180,2400
+ExecStart=/usr/bin/nvidia-smi -i 1 -lgc 180,2400
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable lab-gpu-limits.service

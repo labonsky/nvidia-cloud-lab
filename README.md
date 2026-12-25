@@ -5,6 +5,9 @@
 - Enables Debian contrib and verifies the NVIDIA keyring package.
 - APT installs `nvidia-driver-cuda`, `nvidia-kernel-open-dkms` and `cuda-toolkit-13-5`.
 
+- At boot, `lab-gpu-limits.service` enables persistence and requests **400 W per GPU** and **180–2400 MHz** graphics clocks on GPUs 0 and 1.
+- The installer enables the service for the next boot. It does not apply the limits immediately.
+
 ## Standalone install
 
 - Requires curl, CA certificates, DKMS, build tools and running kernel headers.
@@ -21,11 +24,25 @@ bash nvidia-cloud-lab-setup.sh
 - Expect two RTX 5090s and CUDA 13.5.
 
 ```fish
-nvidia-smi -L
+systemctl is-enabled lab-gpu-limits.service
+systemctl is-active lab-gpu-limits.service
+sudo journalctl -b -u lab-gpu-limits.service --no-pager
+nvidia-smi --query-gpu=index,name,persistence_mode,power.limit,power.default_limit,clocks.current.graphics --format=csv
 /usr/local/cuda-13.5/bin/nvcc --version
 ```
 
+- Expect enabled, active and two 400 W limits. Check the journal for both clock requests. Current MHz is a sample, not the configured range.
+- If the service fails, one card may already have changed. Check both cards before starting GPU work.
 - Bootstrap adds `/usr/local/cuda/bin` to new Fish sessions.
+
+## Undo GPU limits
+
+- Stop GPU work, disable the service and reboot when idle. Reboot clears the clock locks and restores each card’s own power default. Stopping the oneshot alone leaves the settings applied.
+- Rerunning the installer enables the service again.
+
+```fish
+sudo systemctl disable lab-gpu-limits.service
+```
 
 ## Recovery
 
